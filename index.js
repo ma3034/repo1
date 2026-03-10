@@ -13,7 +13,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 // create table if not exists
  db.serialize(() => {
-  db.run("CREATE TABLE IF NOT EXISTS tasks (id INTEGER PRIMARY KEY AUTOINCREMENT, description TEXT)");
+  db.run("CREATE TABLE IF NOT EXISTS tasks (id INTEGER PRIMARY KEY AUTOINCREMENT, description TEXT, completed INTEGER DEFAULT 0)");
 });
 
 // API endpoints
@@ -31,6 +31,16 @@ app.post('/tasks', (req, res) => {
   db.run('INSERT INTO tasks (description) VALUES (?)', description, function(err) {
     if (err) return res.status(500).json({ error: err.message });
     res.json({ id: this.lastID, description });
+  });
+});
+
+app.put('/tasks/:id', (req, res) => {
+  const { id } = req.params;
+  const { completed } = req.body;
+  
+  db.run('UPDATE tasks SET completed = ? WHERE id = ?', [completed, id], function(err) {
+    if (err) return res.status(500).json({ error: err.message });
+    res.json({ success: true });
   });
 });
 

@@ -20,7 +20,22 @@
       list.innerHTML = '';
       tasks.forEach(t => {
         const li = document.createElement('li');
-        li.textContent = t.description;
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = t.completed;
+        checkbox.addEventListener('change', async () => {
+          await fetch(`/tasks/${t.id}`, {
+            method: 'PUT',
+            headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({ completed: checkbox.checked ? 1 : 0 })
+          });
+          loadTasks();
+        });
+        li.appendChild(checkbox);
+        const span = document.createElement('span');
+        span.textContent = t.description;
+        if (t.completed) span.style.textDecoration = 'line-through';
+        li.appendChild(span);
         list.appendChild(li);
       });
     }
