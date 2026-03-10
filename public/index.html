@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Task Tracker</title>
+</head>
+<body>
+  <h1>Task Tracker</h1>
+  <form id="task-form">
+    <input type="text" id="description" placeholder="Task description" required />
+    <button type="submit">Add Task</button>
+  </form>
+  <ul id="task-list"></ul>
+
+  <script>
+    async function loadTasks() {
+      const res = await fetch('/tasks');
+      const tasks = await res.json();
+      const list = document.getElementById('task-list');
+      list.innerHTML = '';
+      tasks.forEach(t => {
+        const li = document.createElement('li');
+        li.textContent = t.description;
+        list.appendChild(li);
+      });
+    }
+
+    document.getElementById('task-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const desc = document.getElementById('description').value;
+      await fetch('/tasks', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ description: desc })
+      });
+      document.getElementById('description').value = '';
+      loadTasks();
+    });
+
+    loadTasks();
+  </script>
+</body>
+</html>
